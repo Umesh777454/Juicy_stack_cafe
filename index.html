@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1" name="viewport"/>
+<title>Juicy Stack Cafe – Netflix-style Menu</title>
+<style>
+:root {
+  --bg: #141414;
+  --panel: #181818;
+  --muted: #2a2a2a;
+  --text: #f5f5f5;
+  --accent: #e50914;
+  --radius: 0.5rem;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html, body {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+  line-height: 1.5;
+}
+
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  background: rgba(20, 20, 20, 0.85);
+  backdrop-filter: blur(6px);
+  border-bottom: 1px solid var(--muted);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+}
+
+.brand-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--accent);
+}
+
+.brand-name {
+  font-size: 1rem;
+  letter-spacing: 0.08em;
+  margin: 0;
+  white-space: nowrap;
+}
+
+.tabs {
+  display: none;
+  gap: 0.25rem;
+}
+
+@media (min-width: 720px) {
+  .tabs {
+    display: flex;
+  }
+}
+
+.tab-btn {
+  appearance: none;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--text);
+  padding: 0.5rem 0.75rem;
+  border-radius: var(--radius);
+  cursor: pointer;
+  font-size: 0.95rem;
+}
+
+.tab-btn:hover {
+  background: var(--panel);
+}
+
+.tab-btn.is-active {
+  border-color: var(--muted);
+  background: var(--panel);
+}
+
+.cart-button {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: var(--panel);
+  border: 1px solid var(--muted);
+  color: var(--text);
+  border-radius: var(--radius);
+  padding: 0.45rem 0.6rem;
+  cursor: pointer;
+}
+
+.cart-count {
+  position: absolute;
+  top: -6px;
+  right: -6px;
+  display: inline-grid;
+  place-items: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 4px;
+  font-size: 0.7rem;
+  background: var(--accent);
+  color: #fff;
+  border-radius: 999px;
+  border: 1px solid #000;
+}
+
+main {
+  padding-bottom: 2rem;
+}
+
+section[role="tabpanel"] {
+  padding: 1rem;
+}
+
+.hero {
+  position: relative;
+  border-radius: calc(var(--radius) + 0.25rem);
+  background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+  min-height: 42vh;
+  display: grid;
+  place-items: end start;
+  overflow: hidden;
+  border: 1px solid var(--muted);
+}
+
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.35);
+}
+
+.hero-content {
+  position: relative;
+  z-index: 1;
+  padding: 1.25rem;
+  max-width: 720px;
+}
+
+.hero-title {
+  margin: 0 0 0.25rem;
+  font-size: clamp(1.5rem, 3.5vw, 2.25rem);
+}
+
+.hero-sub {
+  margin: 0 0 0.75rem;
+  color: #ddd;
+  max-width: 52ch;
+}
+
+.hero-actions {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.6rem 1rem;
+  border-radius: var(--radius);
+  border: 1px solid transparent;
+  cursor: pointer;
+  font-weight: 600;
+  text-decoration: none;
+  color: var(--text);
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: #fff;
+}
+
+.btn-primary:hover {
+  filter: brightness(1.05);
+}
+
+.btn-ghost {
+  background: var(--panel);
+  border-color: var(--muted);
+}
+
+.btn-ghost:hover {
+  background: #202020;
+}
+
+.btn-block {
+  width: 100%;
+}
+
+.row-block {
+  margin-top: 1rem;
+}
+
+.row-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.row-title {
+  margin: 0;
+  font-size: 1.125rem;
+}
+
+.row-controls {
+  display: flex;
+  gap: 0.25rem;
+}
+
+.row-arrow {
+  border: 1px solid var(--muted);
+  background: var(--panel);
+  color: var(--text);
+  border-radius: var(--radius);
+  padding: 0.35rem;
+  cursor: pointer;
+  font-size: 1.2rem;
+  width: 32px;
+  height: 32px;
+}
+
+.card-row {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 65%;
+  gap: 0.6rem;
+  overflow-x: auto;
+  overscroll-behavior-inline: contain;
+  scroll-snap-type: inline mandatory;
+  padding-bottom: 0.25rem;
+}
+
+@media (min-width: 560px) {
+  .card-row {
+    grid-auto-columns: 35%;
+  }
+}
+
+@media (min-width: 960px) {
+  .card-row {
+    grid-auto-columns: 24%;
+  }
+}
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--muted);
+  border-radius: var(--radius);
+  overflow: hidden;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  scroll-snap-align: start;
+}
+
+.card-media {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  display: block;
+  background: #0f0f0f;
+}
+
+.card-body {
+  padding: 0.6rem 0.75rem;
+}
+
+.card-title {
+  margin: 0 0 0.15rem;
+  font-size: 1rem;
+}
+
+.card-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  color: #ccc;
+  font-size: 0.9rem;
+}
+
+.card-actions {
+  padding: 0.6rem 0.75rem 0.75rem;
+}
+
+.price {
+  color: #fff;
+  font-weight: 600;
+}
+
+.section-head {
+  margin: 0.5rem 0 1rem;
+}
+
+.section-title {
+  margin: 0 0 0.25rem;
+  font-size: 1.35rem;
+}
+
+.section-sub {
+  margin: 0;
+  color: #ccc;
+}
+
+.menu-grid {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 560px) {
+  .menu-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 960px) {
+  .menu-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.panel {
+  background: var(--panel);
+  border: 1px solid var(--muted);
+  border-radius: var(--radius);
+  padding: 1rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.35rem;
+  margin-bottom: 0.75rem;
+}
+
+.label {
+  font-size: 0.9rem;
+  color: #ddd;
+}
+
+.input {
+  background: #101010;
+  border: 1px solid var(--muted);
+  color: var(--text);
+  border-radius: var(--radius);
+  padding: 0.55rem 0.6rem;
+  outline: none;
+}
+
+.input:focus {
+  border-color: var(--accent);
+}
+
+.info-grid {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: 1fr;
+}
+
+@media (min-width: 720px) {
+  .info-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.panel-title {
+  margin: 0 0 0.35rem;
+  font-size: 1.05rem;
+}
+
+.accordion .faq {
+  background: var(--panel);
+  border: 1px solid var(--muted);
+  border-radius: var(--radius);
+  padding: 0.5rem 0.75rem;
+  margin-bottom: 0.5rem;
+}
+
+.faq > summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.cart-drawer[hidden] {
+  display: none;
+}
+
+.cart-drawer {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  grid-template-columns: 1fr auto;
+}
+
+.cart-backdrop {
+  background: rgba(0, 0, 0, 0.55);
+  border: 0;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+
+.cart-panel {
+  width: min(92vw, 420px);
+  height: 100%;
+  background: var(--panel);
+  border-left: 1px solid var(--muted);
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+}
+
+.cart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.9rem;
+  border-bottom: 1px solid var(--muted);
+}
+
+.icon-btn {
+  border: 1px solid var(--muted);
+  background: #101010;
+  color: var(--text);
+  border-radius: var(--radius);
+  padding: 0.4rem;
+  cursor: pointer;
+}
+
+.cart-body {
+  padding: 0.75rem;
+  overflow: auto;
+}
+
+.cart-line {
+  display: grid;
+  grid-template-columns: 56px 1fr auto;
+  gap: 0.6rem;
+  align-items: center;
+  border-bottom: 1px solid var(--muted);
+  padding: 0.5rem 0;
+}
+
+.cart-thumb {
+  width: 56px;
+  height: 56px;
+  object-fit: cover;
+  border-radius: 0.35rem;
+  border: 1px solid var(--muted);
+}
+
+.cart-info {
+  display: grid;
+  gap: 0.2rem;
+}
+
+.cart-name {
+  margin: 0;
+  font-size: 0.98rem;
+}
+
+.cart-ctrl {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.qty-btn {
+  border: 1px solid var(--muted);
+  background: #101010;
+  color: var(--text);
+  padding: 0.25rem 0.5rem;
+  border-radius: 0.35rem;
+  cursor: pointer;
+}
+
+.cart-price {
+  font-weight: 600;
+}
+
+.cart-footer {
+  border-top: 1px solid var(--muted);
+  padding: 0.9rem;
+  display: grid;
+  gap: 0.6rem;
+}
+
+.total {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.orders-grid {
+  display: grid;
+  gap: 1rem;
+}
+
+.order-card {
+  background: var(--panel);
+  border: 1px solid var(--muted);
+  border-radius: var(--radius);
+  padding: 1rem;
+}
+
+.order-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 0.75rem;
+  border-bottom: 1px solid var(--muted);
+  padding-bottom: 0.75rem;
+}
+
+.order-id {
+  font-weight: 600;
+  color: var(--accent);
+}
+
+.order-status {
+  padding: 0.25rem 0.75rem;
+  background: #1a3a1a;
+  color: #4ade80;
+  border-radius: 0.35rem;
+  font-size: 0.85rem;
+}
+
+.order-details {
+  font-size: 0.9rem;
+  color: #ccc;
+  margin-bottom: 0.5rem;
+}
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.empty-cart {
+  text-align: center;
+  padding: 2rem 1rem;
+  color: #999;
+}
+
+.success-msg {
+  background: #1a3a1a;
+  color: #4ade80;
+  padding: 1rem;
+  border-radius: var(--radius);
+  margin-bottom: 1rem;
+  border: 1px solid #2a5a2a;
+}
+</style>
+</head>
+<body>
+<header aria-label="Site header" class="topbar">
+<div aria-label="Go Home" class="brand" role="button" tabindex="0" onclick="switchTab('home')">
+<span aria-hidden="true" class="brand-dot"></span>
+<h1 class="brand-name">JUICY STACK CAFE</h1>
+</div>
+<nav aria-label="Primary tabs" class="tabs" role="tablist">
+<button aria-controls="home" aria-selected="true" class="tab-btn is-active" id="tab-home" role="tab" onclick="switchTab('home')">Home</button>
+<button aria-controls="profile" aria-selected="false" class="tab-btn" id="tab-profile" role="tab" onclick="switchTab('profile')">Profile</button>
+<button aria-controls="menu" aria-selected="false" class="tab-btn" id="tab-menu" role="tab" onclick="switchTab('menu')">Menu</button>
+<button aria-controls="orders" aria-selected="false" class="tab-btn" id="tab-orders" role="tab" onclick="switchTab('orders')">Orders</button>
+<button aria-controls="info" aria-selected="false" class="tab-btn" id="tab-info" role="tab" onclick="switchTab('info')">Restaurant Info</button>
+<button aria-controls="help" aria-selected="false" class="tab-btn" id="tab-help" role="tab" onclick="switchTab('help')">Help</button>
+</nav>
+<button aria-controls="cart-drawer" aria-haspopup="dialog" class="cart-button" id="cart-button" onclick="openCart()">
+Cart
+<span aria-label="items in cart" class="cart-count" id="cart-count">0</span>
+</button>
+</header>
+<main>
+<section aria-labelledby="tab-home" id="home" role="tabpanel">
+<div aria-label="Featured" class="hero">
+<div class="hero-content">
+<h2 class="hero-title">Stream your cravings like a pro.</h2>
+<p class="hero-sub">Discover our signature snacks and beverages in a slick, Netflix-style experience. Fast. Fresh. Delicious.</p>
+<div class="hero-actions">
+<button class="btn btn-primary" onclick="switchTab('menu')">Browse Menu</button>
+<button class="btn btn-ghost" onclick="switchTab('info')">View Info</button>
+</div>
+</div>
+</div>
+<div class="row-block">
+<div class="row-header">
+<h3 class="row-title">Popular Now</h3>
+<div class="row-controls">
+<button aria-label="Scroll left" class="row-arrow" data-dir="left" onclick="scrollRow(this, 'left')">❮</button>
+<button aria-label="Scroll right" class="row-arrow" data-dir="right" onclick="scrollRow(this, 'right')">❯</button>
+</div>
+</div>
+<div class="card-row" id="home-row"></div>
+</div>
+</section>
+
+<section aria-labelledby="tab-profile" hidden id="profile" role="tabpanel">
+<div class="section-head">
+<h2 class="section-title">Profile</h2>
+<p class="section-sub">Manage your account information</p>
+</div>
+<div class="panel">
+<div class="field">
+<label class="label" for="name">Name</label>
+<input class="input" id="name" placeholder="Your name"/>
+</div>
+<div class="field">
+<label class="label" for="email">Email</label>
+<input class="input" id="email" placeholder="you@example.com" type="email"/>
+</div>
+<button class="btn btn-primary" onclick="saveProfile()">Save</button>
+</div>
+</section>
+
+<section aria-labelledby="tab-menu" hidden id="menu" role="tabpanel">
+<div class="section-head">
+<h2 class="section-title">Menu</h2>
+<p class="section-sub">Browse our delicious classics</p>
+</div>
+<div class="menu-grid" id="menu-grid"></div>
+</section>
+
+<section aria-labelledby="tab-orders" hidden id="orders" role="tabpanel">
+<div class="section-head">
+<h2 class="section-title">Order History</h2>
+<p class="section-sub">Your past orders from our database</p>
+</div>
+<div id="orders-message"></div>
+<div class="orders-grid" id="orders-grid"></div>
+</section>
+
+<section aria-labelledby="tab-info" hidden id="info" role="tabpanel">
+<div class="section-head">
+<h2 class="section-title">Restaurant Info</h2>
+<p class="section-sub">Serving fresh snacks and beverages daily</p>
+</div>
+<div class="info-grid">
+<div class="panel">
+<h3 class="panel-title">Name</h3>
+<p>JUICY STACK CAFE</p>
+</div>
+<div class="panel">
+<h3 class="panel-title">Hours</h3>
+<p>8:00 AM – 10:00 PM</p>
+</div>
+<div class="panel">
+<h3 class="panel-title">Contact</h3>
+<p>+91 90000 00000<br/>123 Main Street, Your City</p>
+</div>
+</div>
+</section>
+
+<section aria-labelledby="tab-help" hidden id="help" role="tabpanel">
+<div class="section-head">
+<h2 class="section-title">Help</h2>
+<p class="section-sub">Frequently asked questions</p>
+</div>
+<div class="accordion">
+<details class="faq" open>
+<summary>How do I place an order?</summary>
+<p>Go to Menu, add items to cart, and click checkout. Your order will be saved to our database.</p>
+</details>
+<details class="faq">
+<summary>Do you accept digital payments?</summary>
+<p>Yes, we accept UPI apps, cards, and cash on delivery.</p>
+</details>
+<details class="faq">
+<summary>Where can I see my order history?</summary>
+<p>Visit the Orders tab to view all your completed orders stored in our database.</p>
+</details>
+<details class="faq">
+<summary>Can I modify my order?</summary>
+<p>You can modify items in your cart before checkout. Once an order is placed, contact us to make changes.</p>
+</details>
+</div>
+</section>
+
+<div aria-labelledby="cart-title" aria-modal="true" class="cart-drawer" hidden id="cart-drawer" role="dialog">
+<button aria-label="Close cart" class="cart-backdrop" id="cart-backdrop" onclick="closeCart()"></button>
+<aside class="cart-panel">
+<div class="cart-head">
+<h3 id="cart-title" style="margin:0">Your Cart</h3>
+<button aria-label="Close" class="icon-btn" id="cart-close" onclick="closeCart()">×</button>
+</div>
+<div class="cart-body">
+<div id="cart-items"></div>
+</div>
+<div class="cart-footer">
+<div class="total">
+<strong>Total</strong>
+<strong id="cart-total">₹0</strong>
+</div>
+<div class="field">
+<label class="label">Payment Method</label>
+<div>
+<label>
+<input checked name="payment" type="radio" value="cod"/>
+Cash on Delivery
+</label><br/>
+<label>
+<input name="payment" type="radio" value="online"/>
+Online Payment
+</label>
+</div>
+</div>
+<button class="btn btn-primary btn-block" id="checkout-btn" onclick="checkout()">Checkout</button>
+</div>
+</aside>
+</div>
+</main>
+
+<script>
+const API_BASE = 'http://localhost:5000/api';
+let menuData = [];
+
+const q = (sel, root = document) => root.querySelector(sel);
+const qa = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+function formatINR(n) {
+  return `₹${n}`;
+}
+
+async function fetchMenu() {
+  try {
+    const res = await fetch(`${API_BASE}/menu`);
+    if (!res.ok) throw new Error('Failed to fetch menu');
+    menuData = await res.json();
+    renderHomeRow();
+    renderMenuGrid();
+  } catch (err) {
+    console.error('Error:', err);
+    q('#home-row').innerHTML = '<p style="color:#999; grid-column:1/-1;">Backend not available. Make sure Flask is running on localhost:5000</p>';
+  }
+}
+
+async function fetchCart() {
+  try {
+    const res = await fetch(`${API_BASE}/cart`, {
+      credentials: 'include'
+    });
+    if (!res.ok) throw new Error('Failed to fetch cart');
+    const data = await res.json();
+    renderCart(data);
+  } catch (err) {
+    console.error('Error fetching cart:', err);
+  }
+}
+
+async function fetchOrders() {
+  try {
+    const res = await fetch(`${API_BASE}/orders`);
+    if (!res.ok) throw new Error('Failed to fetch orders');
+    const data = await res.json();
+    renderOrders(data.orders);
+  } catch (err) {
+    console.error('Error fetching orders:', err);
+    q('#orders-message').innerHTML = '<div style="color:#999; padding:1rem;">Failed to load orders</div>';
+  }
+}
+
+function switchTab(tabId) {
+  const tabs = qa(".tab-btn");
+  const panels = qa('section[role="tabpanel"]');
+
+  tabs.forEach((btn) => {
+    const active = btn.id === `tab-${tabId}`;
+    btn.classList.toggle("is-active", active);
+    btn.setAttribute("aria-selected", String(active));
+  });
+
+  panels.forEach((p) => {
+    p.hidden = p.id !== tabId;
+  });
+
+  if (tabId === 'orders') {
+    fetchOrders();
+  }
+}
+
+function getEmoji(itemId) {
+  const emojis = {
+    "veg-burger": "🍔",
+    "cheese-burger": "🧀",
+    "chicken-burger": "🍗",
+    "mango-chiller": "🥭",
+    "strawberry-chiller": "🍓",
+    "cola": "🥤",
+    "coffee": "☕",
+    "tea": "🫖",
+    "fries": "🍟",
+    "nuggets": "🍗",
+    "samosa": "🥟"
+  };
+  return emojis[itemId] || '';
+}
+
+function makeCard(item) {
+  const card = document.createElement("article");
+  card.className = "card";
+  
+  card.innerHTML = `
+    <img src="${item.img}" alt="${item.name}" class="card-media" loading="lazy" />
+    <div class="card-body">
+      <h4 class="card-title">${item.name} ${getEmoji(item.id)}</h4>
+      <p style="color: #999; font-size: 0.9rem; margin: 0.25rem 0;">${item.desc}</p>
+      <div class="card-meta">
+        <span class="price">${formatINR(item.price)}</span>
+      </div>
+    </div>
+    <div class="card-actions">
+      <button class="btn btn-ghost btn-block" onclick="addToCart('${item.id}')">Add to Cart</button>
+    </div>
+  `;
+  return card;
+}
+
+function renderHomeRow() {
+  const row = q("#home-row");
+  row.innerHTML = "";
+  menuData.forEach((item) => row.appendChild(makeCard(item)));
+}
+
+function renderMenuGrid() {
+  const grid = q("#menu-grid");
+  grid.innerHTML = "";
+  menuData.forEach((item) => grid.appendChild(makeCard(item)));
+}
+
+function renderOrders(orders) {
+  const grid = q("#orders-grid");
+  const msg = q("#orders-message");
+  
+  if (!orders || orders.length === 0) {
+    msg.innerHTML = '<div class="empty-cart">No orders yet. Start ordering!</div>';
+    grid.innerHTML = "";
+    return;
+  }
+
+  msg.innerHTML = "";
+  grid.innerHTML = "";
+  
+  orders.forEach((order) => {
+    const orderCard = document.createElement("div");
+    orderCard.className = "order-card";
+    
+    const date = new Date(order.created_at);
+    const dateStr = date.toLocaleDateString();
+    const timeStr = date.toLocaleTimeString();
+    
+    orderCard.innerHTML = `
+      <div class="order-header">
+        <div>
+          <div class="order-id">Order #${order.id}</div>
+          <div class="order-details">${dateStr} at ${timeStr}</div>
+        </div>
+        <div class="order-status">${order.status.toUpperCase()}</div>
+      </div>
+      <div class="order-details">
+        <strong>Total:</strong> ${formatINR(order.total)}<br/>
+        <strong>Payment:</strong> ${order.payment_method === 'cod' ? 'Cash on Delivery' : 'Online Payment'}
+      </div>
+    `;
+    
+    grid.appendChild(orderCard);
+  });
+}
+
+async function addToCart(id) {
+  try {
+    const res = await fetch(`${API_BASE}/cart/add`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ id, qty: 1 })
+    });
+    if (!res.ok) throw new Error('Failed to add item');
+    await fetchCart();
+  } catch (err) {
+    console.error('Error:', err);
+    alert('Failed to add item to cart');
+  }
+}
+
+async function updateCartItem(id, qty) {
+  try {
+    const res = await fetch(`${API_BASE}/cart/update`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ id, qty })
+    });
+    if (!res.ok) throw new Error('Failed to update cart');
+    await fetchCart();
+  } catch (err) {
+    console.error('Error:', err);
+  }
+}
+
+function renderCart(data) {
+  const list = q("#cart-items");
+  list.innerHTML = "";
+
+  if (!data.items || data.items.length === 0) {
+    list.innerHTML = '<div class="empty-cart">Your cart is empty</div>';
+    q("#cart-total").textContent = formatINR(0);
+    return;
+  }
+
+  data.items.forEach(({ item, qty, total_price }) => {
+    const line = document.createElement("div");
+    line.className = "cart-line";
+    line.innerHTML = `
+      <img class="cart-thumb" src="${item.img}" alt="${item.name}" loading="lazy" />
+      <div class="cart-info">
+        <p class="cart-name">${item.name}</p>
+        <div class="cart-ctrl">
+          <button class="qty-btn" onclick="updateCartItem('${item.id}', ${qty - 1})">−</button>
+          <span>${qty}</span>
+          <button class="qty-btn" onclick="updateCartItem('${item.id}', ${qty + 1})">+</button>
+          <button class="qty-btn" onclick="updateCartItem('${item.id}', 0)">Remove</button>
+        </div>
+      </div>
+      <div class="cart-price">${formatINR(total_price)}</div>
+    `;
+    list.appendChild(line);
+  });
+
+  q("#cart-total").textContent = formatINR(data.total);
+  updateCartCount(data.items);
+}
+
+function updateCartCount(items) {
+  let count = 0;
+  if (items) {
+    items.forEach(({ qty }) => count += qty);
+  }
+  q("#cart-count").textContent = String(count);
+}
+
+function openCart() {
+  q("#cart-drawer").hidden = false;
+  document.body.style.overflow = 'hidden';
+  fetchCart();
+}
+
+function closeCart() {
+  q("#cart-drawer").hidden = true;
+  document.body.style.overflow = '';
+}
+
+async function checkout() {
+  const payment = document.querySelector('input[name="payment"]:checked').value;
+  
+  try {
+    const res = await fetch(`${API_BASE}/checkout`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+      body: JSON.stringify({ payment_method: payment })
+    });
+    
+    if (!res.ok) throw new Error('Checkout failed');
+    const data = await res.json();
+    
+    alert(`✅ ${data.message}\nOrder #${data.order_id}\nTotal: ${formatINR(data.total)}`);
+    closeCart();
+    await fetchCart();
+    fetchOrders();
+  } catch (err) {
+    console.error('Error:', err);
+    alert('Checkout failed. Please try again.');
+  }
+}
+
+function scrollRow(btn, dir) {
+  const row = btn.closest('.row-header').nextElementSibling;
+  const scroll = dir === 'left' ? -300 : 300;
+  row.scrollBy({ left: scroll, behavior: 'smooth' });
+}
+
+function saveProfile() {
+  const name = q('#name').value;
+  const email = q('#email').value;
+  
+  if (name && email) {
+    alert(`✅ Profile saved!\nName: ${name}\nEmail: ${email}`);
+  } else {
+    alert('Please fill in all fields');
+  }
+}
+
+// Initialize on load
+window.addEventListener('load', () => {
+  fetchMenu();
+  fetchCart();
+});
+</script>
